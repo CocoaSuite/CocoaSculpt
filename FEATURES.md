@@ -1,4 +1,4 @@
-# CocoaSculpt 0.2.0 feature matrix
+# CocoaSculpt 0.2.1 feature matrix
 
 Status applies only to the behavior described. Tested means a passing automated check or a visual inspection of that specific behavior. See TESTS.md for the environment.
 

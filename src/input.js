@@ -1,3 +1,4 @@
+import { bindTaps } from "./taps.js";
 import { changeTransform } from "./hierarchy.js";
 import { areaMask, connectedFaces, applyGroup } from "./groups.js";
 import { V } from "./geometry.js";
@@ -44,7 +45,7 @@ export function bind(a) {
       rings.append(el);
     }
   }
-  function down(e) {
+  function down(e, deferred = false) {
     if (pen && e.pointerType === "touch") {
       e.stopImmediatePropagation();
       return;
@@ -53,7 +54,7 @@ export function bind(a) {
       e.button !== 0 ||
       (g.object && g.axis) ||
       stroke ||
-      (e.pointerType === "touch" && !a.pref.finger)
+      (e.pointerType === "touch" && (!a.pref.finger || !e.isPrimary))
     )
       return;
     if (a.area && a.area !== "Connected") {
@@ -103,8 +104,10 @@ export function bind(a) {
       return a.notify(
         "Select a visible, unlocked layer with nonzero intensity",
       );
-    stage.setPointerCapture(e.pointerId);
-    e.stopImmediatePropagation();
+    if (!deferred) {
+      stage.setPointerCapture(e.pointerId);
+      e.stopImmediatePropagation();
+    }
     pen = e.pointerType === "pen";
     v.controls.enabled = false;
     stroke = {
@@ -191,6 +194,7 @@ export function bind(a) {
       a.changed();
     }
   }
+  bindTaps(stage, a, down, finish);
   stage.addEventListener("pointerdown", down, true);
   stage.addEventListener("pointermove", (e) => move(e));
   for (let name of ["pointerup", "pointercancel", "lostpointercapture"])

@@ -1,5 +1,5 @@
 {
- "name":"cocoasculpt-desktop","version":"0.2.0","description":"Local CocoaSculpt editor","author":"CocoaSuite","main":"main.cjs","private":true,
+ "name":"cocoasculpt-desktop","version":"0.2.1","description":"Local CocoaSculpt editor","author":"CocoaSuite","main":"main.cjs","private":true,
  "scripts":{"prepare-web":"npm --prefix .. run build && node -e \"require('node:fs').copyFileSync('../CocoaSculpt.html','CocoaSculpt.html')\"","start":"npm run prepare-web && electron .","dist":"npm run prepare-web && electron-builder --win nsis"},
  "build":{"appId":"local.cocoasuite.cocoasculpt","productName":"CocoaSculpt","files":["main.cjs","CocoaSculpt.html"],"win":{"target":"nsis"},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}},
  "devDependencies":{"electron":"^39.0.0","electron-builder":"^26.0.12"}

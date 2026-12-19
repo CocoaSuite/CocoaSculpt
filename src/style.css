@@ -511,7 +511,6 @@ nav button:is(:first-child, :last-child) {
   }
   #quick input[type="range"] {
     width: 90px;
-    height: 6px;
   }
   #quick input[type="range"]::-webkit-slider-thumb {
     width: 13px;
@@ -577,4 +576,37 @@ nav button:is(:first-child, :last-child) {
 }
 .hierarchy .object button:first-child {
   justify-content: flex-start;
+}
+
+/* Keep the visible track narrow while the full control accepts touch. */
+@media (max-width: 1100px), (any-pointer: coarse) {
+  input[type="range"] {
+    height: 30px;
+    margin-block: 0;
+    background: transparent;
+    touch-action: none;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    background: #555;
+    height: 6px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    margin-top: -7px;
+    width: 12px;
+    height: 20px;
+  }
+  #quick input[type="range"]::-webkit-slider-thumb {
+    margin-top: -7.5px;
+  }
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+    background: #555;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 20px;
+    background: #ddd;
+    border: 0;
+    border-radius: 1px;
+  }
 }

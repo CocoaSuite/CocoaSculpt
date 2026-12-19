@@ -1,4 +1,4 @@
-# CocoaSculpt 0.2.0
+# CocoaSculpt 0.2.1
 
 A local-first WebGL 2 sculpting editor. The repository contains the editable Vite project, test scripts, screenshots and Windows packaging configuration.
 
@@ -46,6 +46,6 @@ On Windows run npm ci in the root. Then run npm install and npm run dist from de
 
 ## Verification
 
-Run npm test and node tests/bench.js. On Linux with Bash, run bash check.sh workflow input bad followed by npm run build and bash preview.sh screens. Chromium comes from the test dependency or CHROME. The suites use ports 5192 and 5193, temporary files under /tmp, and a software WebGL renderer. See TESTS.md for measured scope. See FEATURES.md for limitations, FORMAT.md for file details, ARCHITECTURE.md for module boundaries and SHORTCUTS.md for controls.
+Run npm test and node tests/bench.js. On Linux with Bash, run bash check.sh workflow input touch bad followed by npm run build and bash preview.sh screens. Chromium comes from the test dependency or CHROME. The suites use ports 5192 and 5193, temporary files under /tmp, and a software WebGL renderer. See TESTS.md for measured scope. See FEATURES.md for limitations, FORMAT.md for file details, ARCHITECTURE.md for module boundaries and SHORTCUTS.md for controls.
 
 Runtime library notices are in public/THIRD_PARTY.txt. No third-party starter models or remote assets are required.

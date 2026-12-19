@@ -351,6 +351,7 @@ export function interfaceUI(a) {
     modal(
       "Quick guide",
       ...[
+        "Double-tap the viewport with one finger to undo. Triple-tap to redo.",
         "Orbit with middle mouse or one finger. Shift + middle mouse pans. Zoom with the wheel or pinch.",
         "Choose a brush, then drag with the left button or a pen. Shift smooths. Ctrl reverses. Use [ and ] to resize.",
         "X, Y and Z mirror strokes. Mask darkens protected areas. Ctrl with Mask erases.",
@@ -1675,6 +1676,9 @@ export function interfaceUI(a) {
   };
   for (let side of [left, right])
     side.addEventListener("touchstart", (e) => {
+      side.ontouchend = null;
+      if (e.touches.length !== 1 || e.target.closest("label, input, select"))
+        return;
       let x = e.touches[0].clientX;
       side.ontouchend = (m) => {
         if ((m.changedTouches[0].clientX - x) * (side === left ? -1 : 1) > 80)

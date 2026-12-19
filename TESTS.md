@@ -34,3 +34,7 @@ Physical iPad, Pencil and palm rejection, real tablet drivers, Safari and Firefo
 All 15 Node tests passed. The added cases check edge pairing on sphere, cube, torus, cylinder and rounded cube, a known paint and mask field, open plane handling, Catmull-Clark, level persistence, corrupt quad rejection, mixed-object OBJ round-trip, export transform isolation and diagonal-free smoothing.
 
 Run bash check.sh quad-browser to reproduce the browser verification. The starter sphere produced 5,138 quad faces for a target of 5,000. The test checked the wire overlay, undo and redo, a Draw stroke, four-corner OBJ faces and fourfold smooth subdivision.
+
+## Version 0.2.1
+
+All 15 Node tests and the production build passed. Run bash check.sh touch input for browser checks. Chromium touch emulation exercised double-tap undo and triple-tap redo with finger sculpting both enabled and disabled, single dabs, drag strokes, cancellation, multi-touch rejection, slider taps inside the expanded hit areas at 390 and 1024 CSS pixels wide, panel swipe isolation, pen input, orbit, zoom and translation. Physical iPadOS testing remains outstanding.
