@@ -7,7 +7,7 @@
 | Shift + middle drag | Pan |
 | Wheel | Zoom |
 | Shift during stroke start | Temporary Smooth |
-| Ctrl during sculpt | Invert supported brush or erase mask |
+| Ctrl during sculpt | Invert supported brush or erase mask. Scrape, Trim, Flatten and Polish remain cut-only |
 | [ and ] | Decrease and increase size |
 | F | Frame selected |
 | 5 | Switch projection |

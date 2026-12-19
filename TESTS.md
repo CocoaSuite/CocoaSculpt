@@ -38,3 +38,7 @@ Run bash check.sh quad-browser to reproduce the browser verification. The starte
 ## Version 0.2.1
 
 All 15 Node tests and the production build passed. Run bash check.sh touch input for browser checks. Chromium touch emulation exercised double-tap undo and triple-tap redo with finger sculpting both enabled and disabled, single dabs, drag strokes, cancellation, multi-touch rejection, slider taps inside the expanded hit areas at 390 and 1024 CSS pixels wide, panel swipe isolation, pen input, orbit, zoom and translation. Physical iPadOS testing remains outstanding.
+
+## Version 0.2.2
+
+The 13 scrape regression tests cover off-center picks on both sides of a square edge, planar faces, no outward movement, undo/redo, overlapping dabs, mask and mirror behavior, disconnected surfaces, sparse geometry, nonuniform transforms and displacement layers. Run bash check.sh scrape-browser for the interactive cube checks. The browser test measures the cut directly from the edited vertices, checks that each drag is a single undo action and verifies the default-size cross section.

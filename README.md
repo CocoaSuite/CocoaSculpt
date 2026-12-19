@@ -1,8 +1,14 @@
-# CocoaSculpt 0.2.1
+# CocoaSculpt 0.2.2
 
 A local-first WebGL 2 sculpting editor. The repository contains the editable Vite project, test scripts, screenshots and Windows packaging configuration.
 
 [Launch CocoaSculpt](https://cocoasuite.github.io/CocoaSculpt/)
+
+## Scraping edges
+
+Choose Scrape and drag along a convex edge with both faces inside the brush circle. The cut bisects the two surface normals, so a square edge gets a 45° chamfer. Strength controls depth and Size controls the footprint. Trim cuts deeper, Flatten cuts less and Polish makes the lightest pass. These four brushes remove high spots only. Ctrl and Subtract do not fill depressions. A second stroke can deepen the cut.
+
+No extra vertices are added. For very sparse meshes, use Topology → Subdivide simple to add rows while keeping the original corner sharp. Small brushes on a mesh without samples near the edge cannot form a full chamfer.
 
 ## Quad Remesh
 

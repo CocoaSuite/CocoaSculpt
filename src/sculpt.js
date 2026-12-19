@@ -1,5 +1,7 @@
+import { isScraper, cuttingPlane, cutDistance } from "./scrape.js";
 import * as T from "three";
 import { V, adjacency, average, tint } from "./geometry.js";
+const identity = new T.Matrix4();
 export const brushes = [
   "Draw",
   "Clay",
@@ -134,6 +136,7 @@ export function dab(
   o.each ??= adjacency(d);
   const power = s.strength * pressure ** s.pressure,
     sign = invert !== s.subtract ? -1 : 1;
+  const scrape = isScraper(tool);
   const selected = new Map(),
     nodes = new Set(),
     p = new V(),
@@ -150,6 +153,24 @@ export function dab(
         radius * inv.getMaxScaleOnAxis(),
       ),
       seen = new Set();
+    let plane;
+    if (scrape) {
+      // A mirrored sample may land on a different connected component.
+      let seed = mat.equals(identity) ? hit.faceIndex : undefined;
+      if (seed === undefined) {
+        let near = g.boundsTree.closestPointToPoint(
+          sphere.center,
+          {},
+          0,
+          sphere.radius,
+        );
+        if (!near) continue;
+        seed = near.faceIndex;
+      }
+      plane = cuttingPlane(o, seed, center, axis, radius, tool, power, old);
+      if (!plane) continue;
+      axis = plane.axis;
+    }
     let u = new V(0, 1, 0).cross(axis);
     if (u.lengthSq() < 0.001) u.set(1, 0, 0);
     u.normalize();
@@ -163,7 +184,7 @@ export function dab(
       intersectsTriangle(_, tri) {
         for (let j = tri * 3; j < tri * 3 + 3; j++) {
           let i = d.i[j];
-          if (seen.has(i)) continue;
+          if (seen.has(i) || (scrape && !plane.vertices.has(i))) continue;
           seen.add(i);
           p.fromArray(d.p, i * 3)
             .applyMatrix4(world)
@@ -174,17 +195,19 @@ export function dab(
             normal,
           );
           if (s.protect && n.dot(axis) < 0) continue;
-          let w =
-            weight(x, s) *
-            (tool === "Mask" || (s.through && paint.includes(tool))
+          let opacity =
+            tool === "Mask" || (s.through && paint.includes(tool))
               ? 1
-              : 1 - d.m[i]);
+              : 1 - d.m[i];
           if (alpha)
-            w *=
+            opacity *=
               alpha[
                 Math.floor(64 - (63 * p.dot(v)) / radius) * 128 +
                   Math.floor(64 + (63 * p.dot(u)) / radius)
               ] / 255;
+          let w = scrape
+            ? cutDistance(plane, p, n, weight(x, s), opacity, radius)
+            : weight(x, s) * opacity;
           if (w <= 0 || w <= (selected.get(i)?.w || 0)) continue;
           selected.set(i, { w, axis, move, p: p.clone(), n: n.clone() });
         }
@@ -273,17 +296,9 @@ export function dab(
       case "Flatten":
       case "Trim":
       case "Scrape":
-      case "Polish": {
-        let plane =
-          h +
-          (tool === "Trim" ? 0.18 : tool === "Scrape" ? 0.055 : 0) *
-            radius *
-            sign;
-        if (tool === "Flatten" || tool === "Polish" || plane * sign > 0)
-          offset.copy(axis).multiplyScalar(-plane * t);
-        if (tool === "Polish") offset.addScaledVector(smooth(), t * 0.5);
+      case "Polish":
+        offset.copy(axis).multiplyScalar(-w);
         break;
-      }
       case "Twist":
         offset
           .copy(p)

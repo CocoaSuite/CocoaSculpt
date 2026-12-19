@@ -1,3 +1,4 @@
+import { isScraper } from "./scrape.js";
 import { topLevel } from "./levels.js";
 import { parent, group, distribute, changeTransform } from "./hierarchy.js";
 import { maskedGroup, autoGroups, applyGroup } from "./groups.js";
@@ -353,7 +354,7 @@ export function interfaceUI(a) {
       ...[
         "Double-tap the viewport with one finger to undo. Triple-tap to redo.",
         "Orbit with middle mouse or one finger. Shift + middle mouse pans. Zoom with the wheel or pinch.",
-        "Choose a brush, then drag with the left button or a pen. Shift smooths. Ctrl reverses. Use [ and ] to resize.",
+        "Choose a brush, then drag with the left button or a pen. Shift smooths. Ctrl reverses supported brushes. Scrape, Trim, Flatten and Polish only cut. Use [ and ] to resize.",
         "X, Y and Z mirror strokes. Mask darkens protected areas. Ctrl with Mask erases.",
         "Build adds objects. Shift-click rows to select several, then use Topology → Remesh for closed solids.",
         "Ctrl + S downloads the project. File → Export Model creates a shareable asset.",
@@ -943,19 +944,21 @@ export function interfaceUI(a) {
       a.tool + " brush",
       "Brush",
       true,
-      row(
-        ...["Add", "Subtract"].map((n, i) =>
-          btn(
-            n,
-            () => {
-              b.subtract = !!i;
-              ui();
-            },
-            i ? "Minus" : "Plus",
-            b.subtract === !!i,
+      isScraper(a.tool)
+        ? el("small", "", "Cut only · Strength sets bevel depth.")
+        : row(
+            ...["Add", "Subtract"].map((n, i) =>
+              btn(
+                n,
+                () => {
+                  b.subtract = !!i;
+                  ui();
+                },
+                i ? "Minus" : "Plus",
+                b.subtract === !!i,
+              ),
+            ),
           ),
-        ),
-      ),
       f("Size", "size", [2, 300, 1]),
       f("Strength", "strength", [0, 1]),
       f("Hardness", "hardness", [0, 0.99]),

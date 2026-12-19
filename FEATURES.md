@@ -1,4 +1,4 @@
-# CocoaSculpt 0.2.1 feature matrix
+# CocoaSculpt 0.2.2 feature matrix
 
 Status applies only to the behavior described. Tested means a passing automated check or a visual inspection of that specific behavior. See TESTS.md for the environment.
 
@@ -8,6 +8,7 @@ Status applies only to the behavior described. Tested means a passing automated 
 |---|---|
 | Startup | Welcome chooser, editable sphere, procedural rabbit, new project reset |
 | Quad Remesh | Solid and Surface generation, closed edges on test solids, attribute projection, quad wire display, project persistence, Catmull-Clark and OBJ quad round trip |
+| Scrape, Trim, Flatten and Polish | One-sided cuts, right-angle bevels, unchanged planar faces, brush undo and transformed edge tests |
 | Geometry | Actual indexed vertex displacement with Draw, Inflate, Smooth, mirrored X strokes, fully masked vertex protection, nonuniform object scaling |
 | History | Two consecutive strokes undone and redone, object deletion undone, layer delta history |
 | Construction | Second sphere, selection, translate gizmo, topology worker remesh of overlapping solids |
@@ -25,7 +26,7 @@ Status applies only to the behavior described. Tested means a passing automated 
 - Orthographic projection, axis view changes, six views, pan, wireframe, floor, grid, world axes, material environment, MatCap import, adjustable lighting, transparent rendering, JPEG and turntable playback.
 - Cube, rounded cube, UV sphere, icosphere, cylinder, capsule, cone, disc, torus, tube, plane, surface placement and tube through surface points.
 - Object visibility, locking, rename, duplicate, isolate, row ordering, grouping as a selection set, parenting, unparenting, local/global gizmos, snap interval, rotation, scaling, numerical transforms, X alignment and distribution.
-- Clay, Clay Strips, Move, Grab, Snake Hook, Crease, Pinch, Flatten, Scrape, Polish, Trim and Twist. Eraser, color sampling, blend and fill. Strength, size, spacing, hardness, pressure response, stabilization, falloff presets, alpha import, saved brush settings, mirrored cursors, Y/Z and radial symmetry, plane overlays.
+- Clay, Clay Strips, Move, Grab, Snake Hook, Crease, Pinch and Twist. Eraser, color sampling, blend and fill. Strength, size, spacing, hardness, pressure response, stabilization, falloff presets, alpha import, saved brush settings, mirrored cursors, Y/Z and radial symmetry, plane overlays.
 - Invert, clear, blur, sharpen, grow, shrink, rectangle, lasso and connected masks. Layer rename, duplicate, lock, visibility, negative intensity, merge down and flatten. Reference image import, translate, rotate, scale, opacity, lock, hide and delete.
 - Worker cancellation, weld, center origin, flip normals, apply transforms, material presets, RGB/hex editing and swatches. PWA installation prompts depend on the browser.
 
