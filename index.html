@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <title>CocoaSculpt</title>
+    <meta name="theme-color" content="#222222" />
+    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="icon" href="./icon.svg" />
+  </head>
+  <body>
+    <header></header>
+    <nav></nav>
+    <main>
+      <aside id="left"></aside>
+      <div id="view">
+        <canvas id="stage"></canvas>
+        <div id="refs"></div>
+        <div id="hud"></div>
+        <canvas id="axis" width="200" height="200"></canvas>
+        <div id="rings"></div>
+        <div id="toast"></div>
+        <div id="quick"></div>
+      </div>
+      <aside id="right"></aside>
+    </main>
+    <footer></footer>
+    <div id="pop" hidden></div>
+    <dialog></dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

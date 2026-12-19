@@ -1,0 +1,6 @@
+node_modules/
+dist/
+desktop/CocoaSculpt.html
+CocoaSculpt.html
+*.log
+.DS_Store
