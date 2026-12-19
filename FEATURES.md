@@ -1,4 +1,4 @@
-# CocoaSculpt 0.1.0 feature matrix
+# CocoaSculpt 0.2.0 feature matrix
 
 Status applies only to the behavior described. Tested means a passing automated check or a visual inspection of that specific behavior. See TESTS.md for the environment.
 
@@ -7,6 +7,7 @@ Status applies only to the behavior described. Tested means a passing automated 
 | Area | Verified scope |
 |---|---|
 | Startup | Welcome chooser, editable sphere, procedural rabbit, new project reset |
+| Quad Remesh | Solid and Surface generation, closed edges on test solids, attribute projection, quad wire display, project persistence, Catmull-Clark and OBJ quad round trip |
 | Geometry | Actual indexed vertex displacement with Draw, Inflate, Smooth, mirrored X strokes, fully masked vertex protection, nonuniform object scaling |
 | History | Two consecutive strokes undone and redone, object deletion undone, layer delta history |
 | Construction | Second sphere, selection, translate gizmo, topology worker remesh of overlapping solids |
@@ -36,11 +37,11 @@ Status applies only to the behavior described. Tested means a passing automated 
 | Sculpt | Weighted brush approximations. Snake Hook stretches existing vertices. Trim moves vertices toward a plane. Clay Strips uses a tighter plane falloff. Freehand, Dots, Line and release Stamp are available. Pressure uses an exponent and size mix. |
 | Groups and scene | Face groups support names, mask recall and fill. No per-group hiding. Parenting propagates committed transforms. The object list is flat. Selection sets do not create transform nodes. A box marks the active Build object. The right dock resizes. Other panels collapse. |
 | Paint and references | Vertex colors only. Native color picker and saved swatches. References are pinned screen overlays without camera assignments or world planes. Custom MatCaps and brush alpha images last for the current session. |
-| Exchange | Static triangle meshes. Imports bake transforms, weld coincident matching colors and regenerate normals. Material transfer is limited to common glTF properties. Textures, rigs, animations, UVs, external glTF files and OBJ material sidecars are not preserved. Decimate manually before export. |
+| Exchange | Static meshes with optional quads in OBJ and native projects. Other formats use triangles. Imports bake transforms, weld coincident matching colors and regenerate normals. Material transfer is limited to common glTF properties. Textures, rigs, animations, UVs, external glTF files and OBJ material sidecars are not preserved. Decimate manually before export. |
 | Performance | BVH queries, localized edits, worker topology and configurable pixel ratio. Import, BVH construction, snapshots, project I/O and some utilities run on the UI thread. Large scenes can stall. History and the last autosave are local and finite. |
-| Platforms | WebGL 2 browser build, PWA assets, touch layout and Electron NSIS packaging configuration. Real iPadOS, pencil hardware, Windows build, signing and public deployment remain unverified. |
+| Platforms | WebGL 2 browser build, PWA assets, touch layout and Electron NSIS packaging configuration. Real iPadOS, pencil hardware, Windows build, signing remain unverified. |
 | Ecosystem | File interchange only. No verified launch or direct receiving API. |
 
 ## Not implemented
 
-Dynamic topology, quad retopology, automatic hole patching, non-destructive Boolean preview, fully linked multiresolution, brush curve editing, anchored or drag-stamp projection, UV texture painting, FBX, depth of field, ambient occlusion, contact shadows, turntable video capture, WebGPU, OPFS, adaptive render resolution, native iPad packaging, tutorial walkthrough, automatic project migrations and cross-app deep links.
+Dynamic topology, feature-guided quad retopology, automatic hole patching, non-destructive Boolean preview, fully linked multiresolution, brush curve editing, anchored or drag-stamp projection, UV texture painting, FBX, depth of field, ambient occlusion, contact shadows, turntable video capture, WebGPU, OPFS, adaptive render resolution, native iPad packaging, tutorial walkthrough, automatic project migrations and cross-app deep links.

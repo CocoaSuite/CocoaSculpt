@@ -389,8 +389,18 @@ export function interfaceUI(a) {
           "   /   " +
           ds.length +
           " objects   /   " +
-          ds.reduce((s, d) => s + d.i.length / 3, 0).toLocaleString() +
-          " triangles · transforms applied",
+          (out.format === "OBJ" && ds.some((d) => d.q)
+            ? ds
+                .reduce((s, d) => s + (d.q?.length || 0) / 4, 0)
+                .toLocaleString() +
+              " quads + " +
+              ds
+                .reduce((s, d) => s + (d.q ? 0 : d.i.length / 3), 0)
+                .toLocaleString() +
+              " triangles"
+            : ds.reduce((s, d) => s + d.i.length / 3, 0).toLocaleString() +
+              " triangles") +
+          " · transforms applied",
       ),
       btn(
         "Export",
@@ -505,6 +515,7 @@ export function interfaceUI(a) {
     },
     Mesh: Object.fromEntries(
       [
+        "Quad Remesh",
         "Subdivide smooth",
         "Subdivide simple",
         "Remesh",
@@ -521,7 +532,7 @@ export function interfaceUI(a) {
         "Flip normals",
         "Apply transforms",
         "Center origin",
-      ].map((k, i) => [k, () => (i < 12 ? a.operation(k) : a.utility(k))]),
+      ].map((k, i) => [k, () => (i < 13 ? a.operation(k) : a.utility(k))]),
     ),
     Sculpt: {
       ...Object.fromEntries(
@@ -1264,6 +1275,36 @@ export function interfaceUI(a) {
     );
   }
   function geometryPanel() {
+    if (a.space === "Topology") {
+      let d = a.d;
+      panel(
+        "Quad Remesh",
+        "Topology",
+        true,
+        field("Method", t, "method", ["Solid", "Surface"], (x) => {
+          t.method = x;
+          ui();
+        }),
+        field("Target quads", t, "target", [100, 80000, 100, false]),
+        field("Relax passes", t, "relax", [0, 8, 1]),
+        el(
+          "small",
+          "",
+          t.method === "Solid"
+            ? "Closed solids. Rebuilds the active mesh on a grid."
+            : "Open or closed surfaces. Splits a simplified mesh into quads.",
+        ),
+        btn("Remesh active object", actions.Mesh["Quad Remesh"], "Topology"),
+        el(
+          "small",
+          "",
+          d?.q
+            ? (d.q.length / 4).toLocaleString() +
+                " quads · Export OBJ to keep faces."
+            : "Approximate target. Transfers paint and mask.",
+        ),
+      );
+    }
     if (a.d && topLevel(a.d) > 0) {
       let d = a.d,
         top = topLevel(d);
@@ -1496,6 +1537,7 @@ export function interfaceUI(a) {
         o.length + " objects",
         o.reduce((n, d) => n + d.m.length, 0).toLocaleString() + " verts",
         o.reduce((n, d) => n + d.i.length / 3, 0).toLocaleString() + " tris",
+        ...(a.d?.q ? [(a.d.q.length / 4).toLocaleString() + " quads"] : []),
         "Level " + (a.d?.level || 0) + " / " + (a.d ? topLevel(a.d) : 0),
         "Mirror " +
           ("XYZ"

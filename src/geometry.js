@@ -165,6 +165,15 @@ export function average(d, each, i, arr = d.p, size = 3) {
     for (let j = k; j < k + 3; j++) {
       let a = d.i[j];
       if (a === i) continue;
+      // Two render triangles share an internal diagonal that is not a quad edge.
+      if (d.q) {
+        const start = k - (k % 6);
+        if (
+          (i === d.i[start] && a === d.i[start + 2]) ||
+          (i === d.i[start + 2] && a === d.i[start])
+        )
+          continue;
+      }
       n++;
       v.x += arr[a * size];
       if (size === 3) {

@@ -1,3 +1,4 @@
+import { validQuads } from "./quads.js";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 export function pack(scene) {
   let files = Object.create(null),
@@ -65,6 +66,7 @@ export function unpack(bytes) {
       d.level > 128
     )
       throw Error("Damaged mesh");
+    if (d.q != null && !validQuads(d)) throw Error("Invalid quad faces");
     if (
       d.groups?.some(
         (g) =>

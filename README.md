@@ -1,6 +1,17 @@
-# CocoaSculpt 0.1.0
+# CocoaSculpt 0.2.0
 
-A local-first WebGL 2 sculpting editor. The archive contains the editable Vite project, production assets, standalone HTML, test scripts, screenshots and Windows packaging configuration.
+A local-first WebGL 2 sculpting editor. The repository contains the editable Vite project, test scripts, screenshots and Windows packaging configuration.
+
+[Launch CocoaSculpt](https://cocoasuite.github.io/CocoaSculpt/)
+
+## Quad Remesh
+
+Select a mesh and open **Topology → Quad Remesh**. The left command immediately uses the current settings. Use the right panel to choose the method, approximate target count and relaxation passes before clicking **Remesh active object**.
+
+- **Solid** uses a surface net on a new grid for closed meshes. Thin details and narrow gaps can disappear. Use Surface for an open scan, sheet or mesh with intersecting shells.
+- **Surface** creates a quad at each corner of a simplified triangle mesh and projects it back. Boundary vertices remain on the simplified boundary. The target is approximate. This mode can introduce many three-edge poles.
+- Both methods use local coordinates and transfer vertex paint and masking from the source. Apply nonuniform transforms first for more uniform spacing in world coordinates. Save before replacing topology. Confirming the operation bakes visible layers and removes face groups and inactive levels.
+- **W** toggles the quad overlay. **Subdivide smooth** applies Catmull-Clark to a quad mesh. Save the project or export OBJ to retain four-corner faces. Other model formats use triangles. Quads here do not imply feature-guided edge loops for character animation.
 
 ## Open the editor
 
@@ -27,7 +38,7 @@ For the installable version run `npm run build` and `npx vite preview`. Use the 
 
 ## Deployment
 
-For GitHub Pages create or use CocoaSuite/CocoaSculpt, push the extracted source including .github/workflows/pages.yml to main, and choose GitHub Actions as the Pages source in Settings → Pages. The deployment workflow installs dependencies, runs unit tests, builds and publishes dist. The alternative static archive can be extracted at the root of any HTTPS static host. Keep index.html and sw.js together. All asset paths are relative. No deployment has been verified.
+For GitHub Pages create or use CocoaSuite/CocoaSculpt, push the extracted source including .github/workflows/pages.yml to main, and choose GitHub Actions as the Pages source in Settings → Pages. The deployment workflow installs dependencies, runs unit tests, builds and publishes dist. The alternative static archive can be extracted at the root of any HTTPS static host. Keep index.html and sw.js together. All asset paths are relative.
 
 ## Windows
 

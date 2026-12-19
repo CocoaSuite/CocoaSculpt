@@ -11,7 +11,8 @@ Mesh fields
 | Key | Meaning |
 |---|---|
 | p | Float32 XYZ triples of evaluated local positions |
-| i | Uint32 vertex indices, three per triangle |
+| i | Uint32 vertex indices, three per render triangle |
+| q | Optional Uint32 quad indices. Each A B C D face corresponds to A B C and A C D in i. Invalid pairs are rejected. |
 | c | Float32 linear RGB triples before mask darkening |
 | m | Float32 protection values from 0 to 1 |
 | layers | Ordered records with name, visible, locked, factor and Float32 XYZ delta |

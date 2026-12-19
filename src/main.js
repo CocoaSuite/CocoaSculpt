@@ -1,3 +1,4 @@
+import { triangulate } from "./quads.js";
 import { levelData, setLevel, pushLevel, topLevel } from "./levels.js";
 import "./style.css";
 import { get, set, del } from "idb-keyval";
@@ -69,6 +70,9 @@ const a = {
   },
   settings: {
     resolution: 72,
+    method: "Solid",
+    target: 5000,
+    relax: 2,
     smooth: 3,
     keep: 50,
     n: 24,
@@ -318,6 +322,14 @@ function operation(mode) {
     !confirm("Discard inactive subdivision levels and use the current mesh?")
   )
     return;
+  let quad = mode === "Quad Remesh";
+  if (
+    !quad &&
+    !subdiv &&
+    ds.some((o) => o.q) &&
+    !confirm("This operation converts quad faces to triangles. Continue?")
+  )
+    return;
   let voxel = many && mode !== "Merge";
   if (
     (voxel || ds.some((d) => d.layers.length || d.groups?.length)) &&
@@ -354,29 +366,34 @@ function operation(mode) {
       if (many || Array.isArray(result)) {
         a.sel = ds.map((d) => d.id);
         remove();
-        let items = [result]
-          .flat()
-          .map((geo, i) =>
-            many
-              ? object(mode, geo, [0, 0, 0], [1, 1, 1], d.color)
-              : {
-                  ...d,
-                  ...geo,
-                  levels: undefined,
-                  groups: [],
-                  name: d.name + " " + (i + 1),
-                  id: crypto.randomUUID(),
-                },
-          );
+        let items = [result].flat().map((geo, i) =>
+          many
+            ? object(mode, geo, [0, 0, 0], [1, 1, 1], d.color)
+            : {
+                ...d,
+                ...geo,
+                q: null,
+                levels: undefined,
+                groups: [],
+                name: d.name + " " + (i + 1),
+                id: crypto.randomUUID(),
+              },
+        );
         a.doc.objects.push(...items);
         a.sel = items.map((o) => o.id);
       } else if (subdiv) pushLevel(d, result);
       else {
         delete d.levels;
+        delete d.q;
         delete d.groups;
         Object.assign(d, result);
+        if (quad) a.doc.settings.wire = true;
       }
     });
+    if (quad && d.q)
+      return notify(
+        (d.q.length / 4).toLocaleString() + " quads · W toggles edges",
+      );
     notify(
       before.toLocaleString() +
         " → " +
@@ -387,7 +404,9 @@ function operation(mode) {
   worker.postMessage({
     mode,
     n: a.settings.resolution,
-    passes: a.settings.smooth,
+    method: a.settings.method,
+    target: a.settings.target,
+    passes: quad ? a.settings.relax : a.settings.smooth,
     fraction: a.settings.keep / 100,
     ds: ds.map((d) => {
       if (!many) return levelData(d);
@@ -604,7 +623,7 @@ Object.assign(a, {
     if (
       mode === "Weld" &&
       !confirm(
-        "Weld matching positions and colors? This bakes layers and resets masks and face groups.",
+        "Weld matching positions and colors into triangles? This bakes layers and resets masks and face groups.",
       )
     )
       return;
@@ -619,7 +638,11 @@ Object.assign(a, {
       d.level = 0;
       d.layers = [];
       d.active = -1;
-      if (mode === "Flip normals") {
+      if (mode === "Flip normals" && d.q) {
+        for (let k = 0; k < d.q.length; k += 4)
+          [d.q[k + 1], d.q[k + 3]] = [d.q[k + 3], d.q[k + 1]];
+        d.i = triangulate(d.q);
+      } else if (mode === "Flip normals") {
         for (let j = 0; j < d.i.length; j += 3)
           [d.i[j], d.i[j + 1]] = [d.i[j + 1], d.i[j]];
       }
@@ -640,6 +663,7 @@ Object.assign(a, {
       }
       if (mode === "Weld") {
         delete d.groups;
+        delete d.q;
         Object.assign(d, clean(geometry(d)));
       }
     });

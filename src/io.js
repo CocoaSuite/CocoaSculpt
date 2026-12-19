@@ -1,3 +1,4 @@
+import { faceRecords, restoreFaces, writeFaces } from "./quad-obj.js";
 import * as T from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -34,10 +35,13 @@ export function choose(accept, fn) {
 export async function readModel(file) {
   let ext = file.name.split(".").pop().toLowerCase(),
     buf = await file.arrayBuffer(),
-    root;
-  if (ext === "obj")
-    root = new OBJLoader().parse(new TextDecoder().decode(buf));
-  else if (["glb", "gltf"].includes(ext)) {
+    root,
+    records = [];
+  if (ext === "obj") {
+    let text = new TextDecoder().decode(buf);
+    records = faceRecords(text);
+    root = new OBJLoader().parse(text);
+  } else if (["glb", "gltf"].includes(ext)) {
     let manager = new T.LoadingManager();
     manager.setURLModifier((url) => {
       if (!/^(blob:|data:)/.test(url)) throw Error("Use a self-contained GLB");
@@ -65,6 +69,7 @@ export async function readModel(file) {
       d.roughness = mat.roughness;
       d.opacity = mat.opacity;
     }
+    restoreFaces(d, records[objects.length]);
     objects.push(d);
   });
   if (!objects.length) throw Error("No triangle meshes found");
@@ -76,7 +81,7 @@ export async function exportModel(
 ) {
   let root = new T.Group();
   for (let d of objects) {
-    let g = geometry(d);
+    let g = geometry({ ...d, p: d.p.slice() });
     if (!colors) g.deleteAttribute("color");
     let m = new T.MeshStandardMaterial(
       materials
@@ -107,7 +112,10 @@ export async function exportModel(
     root.add(o);
   }
   root.updateMatrixWorld(true);
-  if (format === "OBJ") return new OBJExporter().parse(root);
+  if (format === "OBJ")
+    return objects.some((d) => d.q)
+      ? writeFaces(root, objects)
+      : new OBJExporter().parse(root);
   if (format === "STL") return new STLExporter().parse(root, { binary: true });
   if (format === "PLY")
     return new PLYExporter().parse(root, null, { binary: true });

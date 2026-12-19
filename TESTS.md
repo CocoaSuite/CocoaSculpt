@@ -4,7 +4,7 @@ Linux, Node 24.24, Vite 7.3.8, Playwright with headless Chromium and SwiftShader
 
 ## Checks run
 
-- npm test passed 6 of 6 Node tests for binary round trips, future version rejection, subdivision, decimation, components, voxel operations, transformed mirrored masks and sparse history, face groups, level preservation and symmetrization.
+- The initial release passed 6 of 6 Node tests for binary round trips, future version rejection, subdivision, decimation, components, voxel operations, transformed mirrored masks and sparse history, face groups, level preservation and symmetrization.
 - bash check.sh workflow input bad passed. The browser suite launched the sphere, changed coordinates using Draw and Inflate, smoothed, checked bilateral displacement, reversed and replayed strokes, and checked masked positions. It added and transformed an overlapping sphere, sculpted it, deleted and restored it, remeshed in a worker, painted and added a displacement layer. It downloaded a native file and reopened it after a new project. Geometry checksum, nonempty colors and nonzero layer displacement were checked. Each format was exported from a selected mesh and imported again. Recovery compared object count and index lengths. Successful import does not prove lossless material transfer.
 - Additional Chromium checks passed for rapid movement and interrupted simulated pen strokes, pen selection of Clay, touch orbit without deformation, zoomed sculpting, translate gizmo drag, malformed OBJ and future project rejection, repeated new projects and PNG download.
 - npm run build passed. Vite warned that the main bundle exceeded 500 kB. The bundled geometry, render and file exchange libraries are available locally.
@@ -28,3 +28,9 @@ These timings exclude browser rendering, ray picking, input, snapshots, GC varia
 ## Outstanding checks
 
 Physical iPad, Pencil and palm rejection, real tablet drivers, Safari and Firefox, Windows installer and signing, installation and updates on a deployed origin, device memory limits, material fidelity across third-party applications, sustained high-resolution strokes and long-session stability remain unverified. Check FEATURES.md before production use.
+
+## Version 0.2.0
+
+All 15 Node tests passed. The added cases check edge pairing on sphere, cube, torus, cylinder and rounded cube, a known paint and mask field, open plane handling, Catmull-Clark, level persistence, corrupt quad rejection, mixed-object OBJ round-trip, export transform isolation and diagonal-free smoothing.
+
+Run bash check.sh quad-browser to reproduce the browser verification. The starter sphere produced 5,138 quad faces for a target of 5,000. The test checked the wire overlay, undo and redo, a Draw stroke, four-corner OBJ faces and fourfold smooth subdivision.

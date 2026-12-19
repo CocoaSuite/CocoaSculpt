@@ -1,3 +1,4 @@
+import { edges } from "./quads.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
@@ -131,6 +132,10 @@ export function viewport(app) {
   function rebuild() {
     for (let o of objects) {
       scene.remove(o);
+      if (o.cage) {
+        o.cage.geometry.dispose();
+        o.cage.material.dispose();
+      }
       o.geometry.dispose();
       o.material.dispose();
     }
@@ -189,7 +194,26 @@ export function viewport(app) {
       }
       let m = o.material;
       m.color.set(d.color);
-      m.wireframe = s.wire;
+      m.wireframe = s.wire && !d.q;
+      if (s.wire && d.q && !o.cage) {
+        const g = new T.BufferGeometry();
+        g.setAttribute("position", o.geometry.attributes.position);
+        g.setIndex(new T.BufferAttribute(edges(d.q), 1));
+        o.cage = new T.LineSegments(
+          g,
+          new T.LineBasicMaterial({
+            color: 0x25221e,
+            transparent: true,
+            opacity: 0.72,
+          }),
+        );
+        o.cage.frustumCulled = false;
+        o.add(o.cage);
+      }
+      if (o.cage) o.cage.visible = s.wire;
+      m.polygonOffset = !!(s.wire && d.q);
+      m.polygonOffsetFactor = 1;
+      m.polygonOffsetUnits = 1;
       m.transparent = d.opacity < 1;
       m.opacity = d.opacity;
       if (m.isMeshStandardMaterial) {

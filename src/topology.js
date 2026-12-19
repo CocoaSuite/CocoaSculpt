@@ -1,3 +1,4 @@
+import { splitFaces, projectQuads, boundaries } from "./quads.js";
 import { data, adjacency, average } from "./geometry.js";
 import { MeshoptSimplifier as simplify } from "meshoptimizer";
 function relax(d, amount) {
@@ -11,6 +12,7 @@ function relax(d, amount) {
   d.p = p;
 }
 export function subdivide(d, smooth) {
+  if (d.q) return splitFaces(d, smooth);
   let p = Array.from(d.p),
     m = Array.from(d.m),
     c = Array.from(d.c),
@@ -141,7 +143,10 @@ export function voxel(ds, mode, n, passes, progress = () => {}) {
     grid = new Uint8Array(L * Z);
   ds.forEach((d, di) => {
     let rays = Array.from({ length: L }, () => []);
-    let p = d.p.map((x, i) => (x - lo[i % 3]) / step + 2.123 + (i % 3) * 0.129);
+    let p = Float64Array.from(
+      d.p,
+      (x, i) => (x - lo[i % 3]) / step + 2.187314159 + (i % 3) * 0.107418033,
+    );
     for (let t = 0; t < d.i.length; t += 3) {
       let a = d.i[t] * 3,
         b = d.i[t + 1] * 3,
@@ -192,7 +197,8 @@ export function voxel(ds, mode, n, passes, progress = () => {}) {
   let verts = new Int32Array(grid.length).fill(-1),
     p = [],
     idx = [],
-    strides = [1, X, L];
+    strides = [1, X, L],
+    quads = mode === "Quad Remesh" ? [] : null;
   for (let z = 0; z < Z - 1; z++) {
     if (z % 10 === 0) progress(55 + Math.round((40 * z) / Z));
     for (let y = 0; y < Y - 1; y++)
@@ -219,7 +225,9 @@ export function voxel(ds, mode, n, passes, progress = () => {}) {
         verts[k] = p.length / 3;
         for (let l = 0; l < 3; l++)
           p.push(
-            lo[l] + ([x, y, z][l] + sum[l] / cnt - 2.123 - l * 0.129) * step,
+            lo[l] +
+              ([x, y, z][l] + sum[l] / cnt - 2.187314159 - l * 0.107418033) *
+                step,
           );
         for (let l = 0; l < 3; l++)
           if (grid[k + strides[l]] !== a) {
@@ -229,6 +237,10 @@ export function voxel(ds, mode, n, passes, progress = () => {}) {
               B = verts[k - u],
               C = verts[k - u - v],
               D = verts[k - v];
+            if (quads) {
+              if (a) quads.push(A, B, C, D);
+              else quads.push(A, D, C, B);
+            }
             if (a) idx.push(A, B, C, A, C, D);
             else idx.push(A, D, C, A, C, B);
           }
@@ -236,6 +248,7 @@ export function voxel(ds, mode, n, passes, progress = () => {}) {
   }
   if (!idx.length) throw Error("Empty result. Use overlapping, closed solids.");
   let result = data(new Float32Array(p), new Uint32Array(idx));
+  if (quads) result.q = new Uint32Array(quads);
   for (let i = 0; i < passes; i++) relax(result, 0.66);
   return result;
 }
@@ -303,4 +316,65 @@ export function symmetrize(d, axis = 0) {
     new Float32Array(c),
     new Float32Array(m),
   );
+}
+
+export async function quadRemesh(
+  d,
+  method,
+  target,
+  passes,
+  progress = () => {},
+) {
+  target = Math.max(100, Math.min(80000, Math.round(target)));
+  passes = Math.min(8, Math.max(0, Math.round(passes)));
+  progress(1);
+  let solid = method === "Solid";
+  boundaries(d.i, 3, d.m.length, solid);
+  let result;
+  if (solid) {
+    // The number of crossed grid edges is proportional to axis-projected surface area.
+    let low = [Infinity, Infinity, Infinity],
+      high = low.map((x) => -x),
+      area = 0;
+    d.p.forEach((v, k) => {
+      let j = k % 3;
+      low[j] = Math.min(low[j], v);
+      high[j] = Math.max(high[j], v);
+    });
+    for (let k = 0; k < d.i.length; k += 3) {
+      let a = 3 * d.i[k],
+        b = 3 * d.i[k + 1],
+        c = 3 * d.i[k + 2];
+      for (let j = 0; j < 3; j++) {
+        let l = (j + 1) % 3;
+        area +=
+          Math.abs(
+            (d.p[b + j] - d.p[a + j]) * (d.p[c + l] - d.p[a + l]) -
+              (d.p[b + l] - d.p[a + l]) * (d.p[c + j] - d.p[a + j]),
+          ) * 0.5;
+      }
+    }
+    let span = Math.max(...high.map((x, i) => x - low[i]));
+    if (!area) throw Error("Input has no area");
+    let n = Math.min(
+      192,
+      Math.max(5, Math.round(span * Math.sqrt(target / area))),
+    );
+    result = voxel([d], "Quad Remesh", n, 0, (x) =>
+      progress(Math.floor(x * 0.55)),
+    );
+    boundaries(result.q, 4, result.m.length, true);
+  } else {
+    let base = d;
+    if (d.i.length > target) base = await reduce(d, target / d.i.length);
+    if (base.i.length > Math.max(250000, target * 4))
+      throw Error(
+        "Reduction could not meet the budget. Simplify or separate the mesh first.",
+      );
+    progress(30);
+    result = splitFaces({ ...base, q: null });
+    while (result.q.length / 4 < target * 0.4) result = splitFaces(result);
+    progress(54);
+  }
+  return projectQuads(d, result, passes, progress);
 }
